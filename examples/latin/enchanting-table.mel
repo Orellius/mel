@@ -1,0 +1,186 @@
+# Minecraft's enchanting table, implemented in the enchanting table's own language.
+#
+# algorithm, slot formulas, enchantment tables, enchantability:
+#   https://minecraft.wiki/w/Enchanting_table_mechanics
+# the 0.15 triangular spread and the (cost+1)/50 continuation chance:
+#   enchant_simulator.py:124,200 in SeeYou-Man/Minecraft-Enchantment-Probabilities,
+#   which the wiki links as its own reference. the wiki leaves n unbound in its formula.
+#
+# the RNG is park-miller, not java's 48-bit LCG: java's multiplier overflows the
+# exact-integer range of a float64, and every MEL number is a float64. so the
+# algorithm is faithful and the distribution is right, but a given seed here does
+# not reproduce a given minecraft world's offers.
+
+craft floor(x) { drop x - x % 1 }
+craft round(x) { drop floor(x + 0.5) }
+craft max(a, b) { if a > b { drop a } drop b }
+craft min(a, b) { if a < b { drop a } drop b }
+
+give seed = 1
+
+craft srand(s) {
+  seed = s % 2147483647
+  if seed < 1 { seed = seed + 2147483646 }
+}
+
+craft rand01() {
+  seed = (16807 * seed) % 2147483647
+  drop seed / 2147483647
+}
+
+craft randInt(n) { drop floor(rand01() * (n + 1)) }
+
+# [name, weight, exclusion group (0 = clashes with nothing), cost range per level]
+
+give SWORD = [
+  ["fire aspect", 2, 0, [[10, 19], [20, 80]]],
+  ["knockback", 5, 0, [[5, 24], [25, 75]]],
+  ["looting", 2, 0, [[15, 23], [24, 32], [33, 83]]],
+  ["sweeping edge", 2, 0, [[5, 13], [14, 22], [23, 38]]],
+  ["unbreaking", 5, 0, [[5, 12], [13, 20], [21, 71]]],
+  ["bane of arthropods", 5, 1, [[5, 12], [13, 20], [21, 28], [29, 36], [37, 57]]],
+  ["sharpness", 10, 1, [[1, 11], [12, 22], [23, 33], [34, 44], [45, 65]]],
+  ["smite", 5, 1, [[5, 12], [13, 20], [21, 28], [29, 36], [37, 57]]]
+]
+
+give PICKAXE = [
+  ["efficiency", 10, 0, [[1, 10], [11, 20], [21, 30], [31, 40], [41, 91]]],
+  ["unbreaking", 5, 0, [[5, 12], [13, 20], [21, 71]]],
+  ["fortune", 2, 2, [[15, 23], [24, 32], [33, 83]]],
+  ["silk touch", 1, 2, [[15, 65]]]
+]
+
+give ROMAN = ["i", "ii", "iii", "iv", "v"]
+
+craft xpBase(shelves) {
+  give b = min(15, shelves)
+  drop 1 + randInt(7) + floor(b / 2) + randInt(b)
+}
+
+craft slotCost(slot, base, shelves) {
+  if slot == 0 { drop floor(max(1, base / 3)) }
+  if slot == 1 { drop floor(2 * base / 3) + 1 }
+  drop floor(max(base, 2 * min(15, shelves)))
+}
+
+craft enchantCost(xpCost, enchantability) {
+  give spread = floor(enchantability / 4)
+  give raw = xpCost + 1 + randInt(spread) + randInt(spread)
+  drop round(raw * (1 + (rand01() + rand01() - 1) * 0.15))
+}
+
+# highest level whose cost range contains the cost; dropped entirely if none does
+
+craft candidates(pool, cost) {
+  give out = []
+  for e in pool {
+    give ranges = e[3]
+    give best = 0
+    for i in range(0, len(ranges)) {
+      give band = ranges[i]
+      if cost >= band[0] and cost <= band[1] { best = i + 1 }
+    }
+    if best > 0 { push(out, [e[0], e[1], e[2], best]) }
+  }
+  drop out
+}
+
+craft totalWeight(pool) {
+  give total = 0
+  for e in pool { total = total + e[1] }
+  drop total
+}
+
+craft pick(pool) {
+  give roll = randInt(totalWeight(pool) - 1)
+  for e in pool {
+    roll = roll - e[1]
+    if roll < 0 { drop e }
+  }
+  drop pool[len(pool) - 1]
+}
+
+craft without(pool, chosen) {
+  give out = []
+  for e in pool {
+    give same = e[0] == chosen[0]
+    give clash = e[2] != 0 and e[2] == chosen[2]
+    if not same and not clash { push(out, e) }
+  }
+  drop out
+}
+
+# the candidate set is fixed by the first cost — halving it only lowers the
+# chance of another enchantment, it does not re-open the pool.
+
+craft selectEnchants(pool, cost) {
+  give chosen = []
+  give left = candidates(pool, cost)
+  give budget = cost
+  give rolling = len(left) > 0
+
+  while rolling {
+    give e = pick(left)
+    push(chosen, e)
+    left = without(left, e)
+    if len(left) == 0 { rolling = false }
+    else if rand01() >= (budget + 1) / 50 { rolling = false }
+    else { budget = floor(budget / 2) }
+  }
+  drop chosen
+}
+
+craft pad(text, width) {
+  give s = text
+  while len(s) < width { s = s + " " }
+  drop s
+}
+
+craft repeat(text, n) {
+  give s = ""
+  for i in range(0, n) { s = s + text }
+  drop s
+}
+
+craft renderOffer(slot, xpCost, chosen) {
+  give label = "  " + str(slot + 1) + "   "
+  if len(chosen) == 0 {
+    say(label + "-")
+    say("      " + pad(str(xpCost), 2) + " levels  ·  nothing on offer")
+    drop air
+  }
+
+  give runes = ""
+  give names = ""
+  for i in range(0, len(chosen)) {
+    give e = chosen[i]
+    give level = ROMAN[e[3] - 1]
+    if i > 0 {
+      runes = runes + "  ·  "
+      names = names + ", "
+    }
+    runes = runes + glyph(e[0] + " " + level)
+    names = names + e[0] + " " + level
+  }
+  say(label + runes)
+  say("      " + pad(str(xpCost), 2) + " levels  ·  " + names)
+}
+
+craft enchant(item, pool, enchantability, shelves, xpSeed) {
+  srand(xpSeed)
+  say("")
+  say(glyph(item))
+  say(item + "  ·  " + str(min(15, shelves)) + " bookshelves  ·  enchantability " + str(enchantability))
+  say(repeat("─", 54))
+
+  for slot in range(0, 3) {
+    give cost = slotCost(slot, xpBase(shelves), shelves)
+    give offered = selectEnchants(pool, enchantCost(cost, enchantability))
+    renderOffer(slot, cost, offered)
+  }
+}
+
+enchant("diamond sword", SWORD, 10, 15, 40)
+enchant("diamond pickaxe", PICKAXE, 10, 15, 7)
+enchant("wooden sword", SWORD, 15, 3, 1234)
+enchant("golden pickaxe", PICKAXE, 22, 8, 99)

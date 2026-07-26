@@ -1,0 +1,9 @@
+node_modules/
+dist/
+/mel
+*.bun-build
+*.tgz
+.DS_Store
+
+# local harness config, not part of the language
+CLAUDE.md

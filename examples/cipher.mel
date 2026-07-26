@@ -1,0 +1,29 @@
+# the meme, closed: the enchantment cipher implemented in the enchantment language.
+# latin() and glyph() keep this correct whether the file is stored in latin or in glyphs.
+
+⊣¦⊥Ŀ ⊦Ŀ⌙⌙Ŀ∷⋔ = ¡⊤∫∷⋔(⊦∫⌙¦⌁("abcdefghijklmnopqrstuvwxyz"))
+⊣¦⊥Ŀ ∷≃⌁Ŀ⋔ = ¡⊤∫∷⋔(⊣⊦‖⁞⊤("abcdefghijklmnopqrstuvwxyz"))
+
+¡∷∫⋯⌙ Ŀ⌁¡⊓≺Ŀ(⌙Ŀ⌿⌙) {
+  ⊣¦⊥Ŀ ⊓≃⌙ = []
+  ⋯⊓∷ ¡⊤ ¦⌁ ⌙Ŀ⌿⌙ {
+    ⊣¦⊥Ŀ ¦ = ⋯¦⌁≺(⊦Ŀ⌙⌙Ŀ∷⋔, ¡⊤)
+    ¦⋯ ¦ < 0 { ⁞≃⋔⊤(⊓≃⌙, ¡⊤) } Ŀ⊦⋔Ŀ { ⁞≃⋔⊤(⊓≃⌙, ∷≃⌁Ŀ⋔[¦]) }
+  }
+  ≺∷⊓⁞ ⋮⊓¦⌁(⊓≃⌙, "")
+}
+
+¡∷∫⋯⌙ ≺Ŀ¡⊓≺Ŀ(⌙Ŀ⌿⌙) {
+  ⊣¦⊥Ŀ ⊓≃⌙ = []
+  ⋯⊓∷ ¡⊤ ¦⌁ ⌙Ŀ⌿⌙ {
+    ⊣¦⊥Ŀ ¦ = ⋯¦⌁≺(∷≃⌁Ŀ⋔, ¡⊤)
+    ¦⋯ ¦ < 0 { ⁞≃⋔⊤(⊓≃⌙, ¡⊤) } Ŀ⊦⋔Ŀ { ⁞≃⋔⊤(⊓≃⌙, ⊦Ŀ⌙⌙Ŀ∷⋔[¦]) }
+  }
+  ≺∷⊓⁞ ⋮⊓¦⌁(⊓≃⌙, "")
+}
+
+⊣¦⊥Ŀ ⌐Ŀ⋔⋔∫⊣Ŀ = ⊦∫⌙¦⌁("using my supreme intellect i am sharing with you all how to read minecraft enchantment table")
+
+⋔∫‖(Ŀ⌁¡⊓≺Ŀ(⌐Ŀ⋔⋔∫⊣Ŀ))
+⋔∫‖(≺Ŀ¡⊓≺Ŀ(Ŀ⌁¡⊓≺Ŀ(⌐Ŀ⋔⋔∫⊣Ŀ)))
+⋔∫‖(≺Ŀ¡⊓≺Ŀ(Ŀ⌁¡⊓≺Ŀ(⌐Ŀ⋔⋔∫⊣Ŀ)) == ⌐Ŀ⋔⋔∫⊣Ŀ)

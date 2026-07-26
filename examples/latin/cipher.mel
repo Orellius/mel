@@ -1,0 +1,29 @@
+# the meme, closed: the enchantment cipher implemented in the enchantment language.
+# latin() and glyph() keep this correct whether the file is stored in latin or in glyphs.
+
+give letters = chars(latin("abcdefghijklmnopqrstuvwxyz"))
+give runes = chars(glyph("abcdefghijklmnopqrstuvwxyz"))
+
+craft encode(text) {
+  give out = []
+  for ch in text {
+    give i = find(letters, ch)
+    if i < 0 { push(out, ch) } else { push(out, runes[i]) }
+  }
+  drop join(out, "")
+}
+
+craft decode(text) {
+  give out = []
+  for ch in text {
+    give i = find(runes, ch)
+    if i < 0 { push(out, ch) } else { push(out, letters[i]) }
+  }
+  drop join(out, "")
+}
+
+give message = latin("using my supreme intellect i am sharing with you all how to read minecraft enchantment table")
+
+say(encode(message))
+say(decode(encode(message)))
+say(decode(encode(message)) == message)

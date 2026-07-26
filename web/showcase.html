@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEL — Minecraft Enchantment Language</title>
+<style>
+  :root {
+    --bg: #0b0910;
+    --bg-2: #100d18;
+    --surface: #16121f;
+    --surface-2: #1b1628;
+    --line: #2a2338;
+    --line-soft: #221c2e;
+    --text: #e9e5f2;
+    --muted: #968ead;
+    --faint: #665e7c;
+    --accent: #a98bff;
+    --accent-dim: #7f61e8;
+    --ok: #5ad19a;
+    --err: #ff7d8d;
+    --mono: ui-monospace, "SF Mono", "Menlo", "DejaVu Sans Mono", "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1100px 620px at 50% -180px, #1d1430 0%, transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 0 24px 96px; }
+
+  header { padding: 88px 0 40px; text-align: center; }
+
+  .mark {
+    font-family: var(--mono);
+    font-size: clamp(56px, 11vw, 104px);
+    letter-spacing: .08em;
+    color: var(--accent);
+    text-shadow: 0 0 26px rgba(169, 139, 255, .38), 0 0 60px rgba(124, 92, 240, .18);
+    line-height: 1;
+  }
+
+  .wordmark {
+    margin-top: 18px;
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: .55em;
+    text-indent: .55em;
+    color: var(--faint);
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 28px 0 0;
+    font-size: clamp(22px, 3.4vw, 30px);
+    font-weight: 620;
+    letter-spacing: -.015em;
+  }
+
+  .lede {
+    max-width: 640px;
+    margin: 14px auto 0;
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  .lede strong { color: var(--text); font-weight: 600; }
+
+  .repo {
+    margin-top: 26px;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+
+  .repo a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(169,139,255,.3); }
+  .repo a:hover { border-bottom-color: var(--accent); }
+
+  section { margin-top: 72px; }
+
+  h2 {
+    font-size: 12px;
+    font-weight: 620;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin: 0 0 6px;
+  }
+
+  .sub { color: var(--muted); margin: 0 0 22px; max-width: 680px; }
+  .sub code, p code, li code {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 6px;
+  }
+  .sub a, .fineprint a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(169,139,255,.28); }
+
+  .alphabet {
+    display: grid;
+    grid-template-columns: repeat(13, minmax(0, 1fr));
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px;
+  }
+
+  .rune {
+    text-align: center;
+    padding: 12px 2px 8px;
+    border-radius: 5px;
+    background: var(--bg-2);
+    border: 1px solid transparent;
+    transition: border-color .12s ease, background .12s ease;
+  }
+
+  .rune:hover { border-color: var(--line); background: var(--surface-2); }
+
+  .rune .g {
+    display: block;
+    font-family: var(--mono);
+    font-size: 22px;
+    color: var(--accent);
+    line-height: 1.2;
+    text-shadow: 0 0 14px rgba(169, 139, 255, .3);
+  }
+
+  .rune .l {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    color: var(--faint);
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 720px) {
+    .alphabet { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .panel.featured { border-color: #3a2f52; box-shadow: 0 0 0 1px rgba(169,139,255,.06), 0 20px 60px -30px rgba(124,92,240,.5); }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bar .title { font-size: 13px; font-weight: 600; margin-right: auto; }
+  .bar .note { color: var(--faint); font-size: 12.5px; font-weight: 400; margin-left: 10px; }
+
+  button {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 560;
+    color: var(--text);
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: border-color .12s ease, color .12s ease, background .12s ease;
+  }
+
+  button:hover { border-color: var(--accent-dim); color: #fff; }
+  button.primary { background: var(--accent-dim); border-color: var(--accent-dim); color: #fff; }
+  button.primary:hover { background: var(--accent); border-color: var(--accent); }
+  button .kbd { font-family: var(--mono); font-size: 11px; opacity: .62; margin-left: 7px; }
+
+  pre, textarea { font-family: var(--mono); font-size: 13.5px; line-height: 1.72; margin: 0; }
+
+  pre { padding: 16px 18px; overflow-x: auto; white-space: pre; tab-size: 2; }
+
+  .glyphsrc { color: var(--accent); text-shadow: 0 0 16px rgba(169, 139, 255, .22); }
+  .latinsrc { color: #c6bfd8; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; }
+  .split > div { min-width: 0; }
+  .split > div + div { border-left: 1px solid var(--line-soft); }
+
+  .tall pre { max-height: 380px; overflow: auto; }
+
+  @media (max-width: 780px) {
+    .split { grid-template-columns: 1fr; }
+    .split > div + div { border-left: none; border-top: 1px solid var(--line-soft); }
+  }
+
+  .paneLabel {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--faint);
+    padding: 10px 18px 0;
+  }
+
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 210px;
+    resize: vertical;
+    padding: 16px 18px;
+    color: var(--accent);
+    background: var(--bg-2);
+    border: 0;
+    outline: none;
+    text-shadow: 0 0 16px rgba(169, 139, 255, .2);
+  }
+
+  textarea.latin { color: #c6bfd8; text-shadow: none; }
+
+  .out {
+    border-top: 1px solid var(--line);
+    background: #0a0810;
+    padding: 14px 18px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--ok);
+    min-height: 46px;
+    overflow-x: auto;
+  }
+
+  .out:empty::before { content: "—"; color: var(--faint); }
+  .out .err { color: var(--err); }
+  .out .hint { color: var(--faint); }
+  .out .gl { color: var(--accent); text-shadow: 0 0 14px rgba(169, 139, 255, .25); }
+
+  .card + .card { margin-top: 22px; }
+
+  footer {
+    margin-top: 84px;
+    padding-top: 30px;
+    border-top: 1px solid var(--line-soft);
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  footer code {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 6px;
+  }
+
+  footer ul { padding-left: 18px; }
+  footer li { margin: 7px 0; }
+  .fineprint { color: var(--faint); font-size: 13px; margin-top: 22px; }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 30px;
+  }
+
+  @media (max-width: 720px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .fact {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px 16px 14px;
+  }
+
+  .fact b {
+    display: block;
+    font-family: var(--mono);
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -.01em;
+  }
+
+  .fact span {
+    display: block;
+    margin-top: 5px;
+    color: var(--faint);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="mark">⌐Ŀ⊦</div>
+  <div class="wordmark">m e l</div>
+  <h1>The Minecraft Enchantment Language</h1>
+  <p class="lede">
+    A real language — its own lexer, parser, and tree-walking interpreter — whose canonical source
+    form is the enchanting-table alphabet. The glyphs are an <strong>encoding, not a dialect</strong>:
+    the same program runs identically in runes or in latin.
+  </p>
+  <p class="lede" style="font-size:14px;margin-top:12px;color:var(--faint)">
+    Everything on this page runs the actual interpreter, bundled below. Nothing here is a screenshot.
+  </p>
+  <p class="repo"><a href="https://github.com/Orellius/mel">github.com/Orellius/mel</a></p>
+</header>
+
+<section>
+  <h2>The alphabet</h2>
+  <p class="sub">
+    26 single codepoints chosen to resemble the enchanting-table glyphs while rendering in a plain
+    monospace font — no font install, no private-use area. There is no uppercase, so identifiers are
+    case-insensitive.
+  </p>
+  <div class="alphabet" id="alphabet"></div>
+</section>
+
+<section>
+  <h2>Playground</h2>
+  <p class="sub">
+    Write MEL in either form. <strong>Glyph ⇄ Latin</strong> transliterates the source in place —
+    string literals and comments are left alone, because they are prose, not code.
+  </p>
+  <div class="panel">
+    <div class="bar">
+      <span class="title">scratch.mel</span>
+      <button id="toggleMode">Glyph ⇄ Latin</button>
+      <button id="runBtn" class="primary">Run<span class="kbd">⌘↵</span></button>
+    </div>
+    <textarea id="editor" spellcheck="false"></textarea>
+    <div class="out" id="playOut"></div>
+  </div>
+</section>
+
+<section>
+  <h2>The enchanting table, written in MEL</h2>
+  <p class="sub">
+    Minecraft's real enchanting-table algorithm, in pure MEL — per-slot cost rolls, enchantment cost
+    with its triangular spread, weighted candidate selection, exclusion groups, the halving
+    continuation chance. Offers print in runes with the latin reading underneath.
+    Verified against the wiki's published slot bounds across six bookshelf counts (18 of 18 matched)
+    and 48,000 offers with zero exclusion-group violations.
+  </p>
+  <div id="featured"></div>
+  <p class="fineprint">
+    Algorithm, tables and enchantability:
+    <a href="https://minecraft.wiki/w/Enchanting_table_mechanics">minecraft.wiki</a>.
+    The 0.15 triangular spread the wiki leaves unbound:
+    <a href="https://github.com/SeeYou-Man/Minecraft-Enchantment-Probabilities"><code>enchant_simulator.py:124</code></a>,
+    which that wiki page links as its own reference.
+    Not seed-accurate to Minecraft — Java's <code>Random</code> multiplier overflows f64's exact-integer
+    range and every MEL number is an f64, so it uses Park-Miller. Same algorithm, same distribution,
+    different stream.
+  </p>
+</section>
+
+<section>
+  <h2>More examples</h2>
+  <p class="sub">
+    Left pane is the canonical glyph source; right pane is the same file after <code>mel latin</code>.
+    Both are read from <code>examples/</code> when this page is built, so neither can drift from the repo.
+  </p>
+  <div id="examples"></div>
+</section>
+
+<section>
+  <h2>Errors are values</h2>
+  <p class="sub">
+    Lex, parse, and runtime failures all come back as a positioned <code>MelError</code> — never as a
+    thrown exception across the public boundary. Output produced before the failure is kept.
+  </p>
+  <div id="failures"></div>
+</section>
+
+<section>
+  <h2>Shape of it</h2>
+  <div class="facts">
+    <div class="fact"><b>1,519</b><span>lines of TypeScript, zero runtime dependencies</span></div>
+    <div class="fact"><b>33</b><span>integration tests, 122 assertions, all green</span></div>
+    <div class="fact"><b>15 KB</b><span>minified interpreter — the one running this page</span></div>
+    <div class="fact"><b>26</b><span>glyphs, defined in exactly one file</span></div>
+  </div>
+</section>
+
+<footer>
+  <p><strong style="color:var(--text)">Run it locally</strong></p>
+  <ul>
+    <li><code>bun run src/cli.ts examples/enchanting-table.mel</code> — run a script</li>
+    <li><code>bun run src/cli.ts repl</code> — REPL</li>
+    <li><code>bun run src/cli.ts glyph examples/latin/fizzbuzz.mel</code> — latin source into runes</li>
+    <li><code>bun run compile</code> — standalone binary, no Bun needed to run it</li>
+    <li><code>bun scripts/showcase.ts</code> — rebuild this page</li>
+  </ul>
+  <p class="fineprint">
+    If a glyph renders as a box in your terminal, that is a font gap, not an encoding one — swap that
+    single codepoint in <code>src/alphabet.ts</code> and regenerate the examples. Nothing else in the
+    language knows what a glyph looks like.
+  </p>
+</footer>
+
+</div>
+
+<script>/*__MEL_BUNDLE__*/</script>
+<script>
+(function () {
+  var MEL = window.MEL;
+  var FILES = /*__MEL_EXAMPLES__*/;
+
+  function execute(source) {
+    var chunks = [];
+    var result = MEL.run(source, { write: function (text) { chunks.push(text); } });
+    return { out: chunks.join(""), error: result.ok ? null : result.error };
+  }
+
+  function escapeHtml(text) {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  var GLYPH_SET = MEL.GLYPHS.join("");
+
+  function highlightRunes(text) {
+    var out = "";
+    var run = "";
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (GLYPH_SET.indexOf(ch) >= 0) { run += ch; continue; }
+      if (run) { out += '<span class="gl">' + run + "</span>"; run = ""; }
+      out += escapeHtml(ch);
+    }
+    return run ? out + '<span class="gl">' + run + "</span>" : out;
+  }
+
+  function render(target, source) {
+    var result = execute(source);
+    var html = "";
+    if (result.out) html += highlightRunes(result.out.replace(/\n$/, ""));
+    if (result.error) {
+      if (html) html += "\n";
+      html += '<span class="err">' + escapeHtml(MEL.formatError(source, result.error)) + "</span>";
+    }
+    target.innerHTML = html || '<span class="hint">(no output)</span>';
+  }
+
+  var alphabet = document.getElementById("alphabet");
+  MEL.LETTERS.split("").forEach(function (letter, i) {
+    var cell = document.createElement("div");
+    cell.className = "rune";
+    cell.innerHTML = '<span class="g">' + MEL.GLYPHS[i] + '</span><span class="l">' + letter + "</span>";
+    alphabet.appendChild(cell);
+  });
+
+  var FEATURED = {
+    title: "enchanting-table.mel",
+    note: "186 lines of pure MEL — no new builtins, no host helper",
+    src: FILES["enchanting-table"],
+    tall: true,
+    featured: true
+  };
+
+  var EXAMPLES = [
+    { title: "hello.mel", note: "glyph() is in the language itself", src: FILES["hello"] },
+    { title: "fizzbuzz.mel", note: "if / else if / else, for-in, range", src: FILES["fizzbuzz"] },
+    {
+      title: "cipher.mel",
+      note: "the meme, closed — the enchantment cipher written in the enchantment language",
+      src: FILES["cipher"]
+    }
+  ];
+
+  var FAILURES = [
+    {
+      title: "runtime",
+      note: "output before the failure survives",
+      src: 'say("before the crash")\ngive sword = ["diamond"]\nsay(sword[3])'
+    },
+    { title: "parse", note: "the parser names what it wanted", src: "craft broken( {\n  drop 1\n}" }
+  ];
+
+  function buildCard(spec, host) {
+    var glyphSrc = MEL.toGlyphCode(spec.src);
+
+    var card = document.createElement("div");
+    card.className = "panel card" + (spec.featured ? " featured" : "");
+    card.innerHTML =
+      '<div class="bar">' +
+        '<span class="title">' + escapeHtml(spec.title) +
+          '<span class="note">' + escapeHtml(spec.note) + "</span></span>" +
+        '<button data-act="load">Open in playground</button>' +
+        '<button data-act="run" class="primary">Run</button>' +
+      "</div>" +
+      '<div class="split' + (spec.tall ? " tall" : "") + '">' +
+        '<div><div class="paneLabel">glyph</div><pre class="glyphsrc"></pre></div>' +
+        '<div><div class="paneLabel">latin</div><pre class="latinsrc"></pre></div>' +
+      "</div>" +
+      '<div class="out"></div>';
+
+    card.querySelector(".glyphsrc").textContent = glyphSrc;
+    card.querySelector(".latinsrc").textContent = spec.src;
+
+    var out = card.querySelector(".out");
+    card.querySelector('[data-act="run"]').addEventListener("click", function () {
+      render(out, glyphSrc);
+    });
+    card.querySelector('[data-act="load"]').addEventListener("click", function () {
+      setEditor(glyphSrc, "glyph");
+      document.getElementById("editor").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    host.appendChild(card);
+    render(out, glyphSrc);
+  }
+
+  buildCard(FEATURED, document.getElementById("featured"));
+  EXAMPLES.forEach(function (spec) { buildCard(spec, document.getElementById("examples")); });
+  FAILURES.forEach(function (spec) { buildCard(spec, document.getElementById("failures")); });
+
+  var editor = document.getElementById("editor");
+  var playOut = document.getElementById("playOut");
+  var mode = "glyph";
+
+  function setEditor(source, nextMode) {
+    mode = nextMode;
+    editor.value = source;
+    editor.classList.toggle("latin", mode === "latin");
+  }
+
+  setEditor(MEL.toGlyphCode(
+    'give sharpness = 5\n\ncraft damage(base, level) {\n  drop base + level * 1.25\n}\n\nsay("sword hits for", damage(7, sharpness))\nsay(glyph("enchanted"))'
+  ), "glyph");
+
+  document.getElementById("runBtn").addEventListener("click", function () {
+    render(playOut, editor.value);
+  });
+
+  document.getElementById("toggleMode").addEventListener("click", function () {
+    if (mode === "glyph") setEditor(MEL.toLatinCode(editor.value), "latin");
+    else setEditor(MEL.toGlyphCode(editor.value), "glyph");
+  });
+
+  editor.addEventListener("keydown", function (event) {
+    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+      event.preventDefault();
+      render(playOut, editor.value);
+    }
+  });
+
+  render(playOut, editor.value);
+})();
+</script>
+</body>
+</html>

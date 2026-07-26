@@ -1,0 +1,18 @@
+{
+  "name": "mel-lang",
+  "version": "0.1.0",
+  "description": "MEL — the Minecraft Enchantment Language. A real language whose canonical source form is the enchanting-table alphabet.",
+  "type": "module",
+  "private": true,
+  "bin": { "mel": "./src/cli.ts" },
+  "scripts": {
+    "mel": "bun run src/cli.ts",
+    "test": "bun test",
+    "typecheck": "bunx tsc --noEmit",
+    "compile": "bun build --compile --outfile mel src/cli.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.9.0"
+  }
+}

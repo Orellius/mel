@@ -1,0 +1,3 @@
+# the first spell
+say("hello, world")
+say(glyph("hello, world"))
