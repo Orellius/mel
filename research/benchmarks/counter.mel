@@ -1,0 +1,13 @@
+craft tally() {
+  give xp = 0
+  craft grant(n) {
+    xp = xp + n
+    drop xp
+  }
+  drop grant
+}
+
+give bar = tally()
+bar(7)
+bar(10)
+say("xp:", bar(13))

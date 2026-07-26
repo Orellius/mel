@@ -1,0 +1,11 @@
+give book = ["sharpness", "unbreaking", "mending"]
+give level = [5, 3, 1]
+give marks = ["i", "ii", "iii", "iv", "v"]
+
+craft roman(n) {
+  drop marks[n - 1]
+}
+
+for i in range(0, len(book)) {
+  say(book[i] + " " + roman(level[i]))
+}
