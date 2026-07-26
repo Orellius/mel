@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "MEL — the Minecraft Enchantment Language. A real language whose canonical source form is the enchanting-table alphabet.",
   "type": "module",
+  "license": "MIT",
   "private": true,
   "bin": { "mel": "./src/cli.ts" },
   "scripts": {
