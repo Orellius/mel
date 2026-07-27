@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" width="900" height="260" role="img" aria-label="MEL — Minecraft Enchantment Language">
+  <title>MEL — Minecraft Enchantment Language</title>
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#42267f" stop-opacity="0.9"/>
+      <stop offset="55%" stop-color="#1d1235" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#0d0a14" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="900" height="260" rx="16" fill="#0d0a14"/>
+  <rect width="900" height="260" rx="16" fill="url(#halo)"/>
+  <rect x="0.5" y="0.5" width="899" height="259" rx="15.5" fill="none" stroke="#2b2340"/>
+
+  <!-- M E L as enchanting-table runes, drawn as strokes so no font is needed -->
+  <g transform="translate(-10,0)" filter="url(#glow)" stroke="#bda4ff" stroke-width="10" stroke-linecap="round" fill="none">
+    <!-- M = ⌐ -->
+    <path d="M 336 68 H 400"/>
+    <path d="M 336 68 V 132"/>
+    <!-- E = Ŀ -->
+    <path d="M 432 62 V 132"/>
+    <path d="M 432 132 H 492"/>
+    <!-- L = ⊦ -->
+    <path d="M 524 62 V 138"/>
+    <path d="M 524 100 H 584"/>
+  </g>
+  <circle cx="468" cy="96" r="6.5" fill="#d6c7ff" filter="url(#glow)"/>
+
+  <text x="450" y="192" text-anchor="middle"
+        font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+        font-size="20" letter-spacing="15" fill="#8a7fa6">MEL</text>
+
+  <text x="450" y="222" text-anchor="middle"
+        font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+        font-size="13.5" letter-spacing="1.6" fill="#5b5273">Minecraft Enchantment Language</text>
+</svg>
