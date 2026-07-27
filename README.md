@@ -42,6 +42,13 @@ So: if the enchanting table is its own script, why not write real code in it? Ev
 this alphabet before built a *translator* — paste text in, runes come out. Nobody made it the
 *syntax* of a language. That seemed like the more interesting version of the joke.
 
+> [!CAUTION]
+> **Unofficial fan project. Not affiliated with, endorsed by, sponsored by, or associated with
+> Mojang Studios, Microsoft, or Minecraft in any way.** Minecraft is a trademark of Mojang Studios.
+> This repository ships **no Minecraft assets, code, or content** — the alphabet is 26 ordinary
+> Unicode codepoints chosen to *resemble* the enchanting-table glyphs, and the enchanting algorithm
+> is reimplemented from public documentation.
+
 ## Quick start
 
 ```sh
@@ -218,9 +225,7 @@ but never built — see [FINDINGS.md §5](FINDINGS.md).
 <div align="center">
 <sub>
 
-Not affiliated with, endorsed by, or associated with Mojang Studios or Microsoft.<br>
-Minecraft is a trademark of Mojang Studios. This is an unofficial fan project and ships no Minecraft assets —<br>
-the alphabet is 26 ordinary Unicode codepoints chosen to <i>resemble</i> the enchanting-table glyphs.
+An unofficial Minecraft fan project · MIT licensed · not affiliated with Mojang Studios or Microsoft
 
 </sub>
 </div>
