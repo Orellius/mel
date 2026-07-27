@@ -10,6 +10,29 @@ or in latin, and `mel glyph` / `mel latin` move a file between the two without c
 ⋔∫‖("hello, world")
 ```
 
+## Why this exists
+
+A fan project, by someone who has been playing Minecraft since long before he wrote compilers.
+
+It started as a joke. If you speak Hebrew, you have heard the one about how Hebrew looks like
+Minecraft enchanting-table text — the standing gag that a wall of עברית and a wall of Standard
+Galactic Alphabet are equally illegible to everyone else in the room. As a Hebrew speaker, I have
+been on both ends of that joke for years.
+
+So: if the enchanting table is its own script, why not write real code in it? Everyone who touched
+this alphabet before built a translator — paste text in, runes come out. Nobody made it the actual
+syntax of a language. That seemed like the more interesting version of the joke, so MEL got a real
+lexer, a real parser, and a real interpreter.
+
+The joke held up. See [FINDINGS.md](FINDINGS.md) for what happened when I stopped laughing and
+started measuring — including the part where it turns out the runes cost 2-4x more tokens than
+plain latin, and why no alphabet can fix that.
+
+> Not affiliated with, endorsed by, or associated with Mojang Studios or Microsoft. Minecraft is a
+> trademark of Mojang Studios. This is an unofficial fan project, built for fun, and it ships no
+> Minecraft assets — the alphabet here is 26 ordinary Unicode codepoints chosen to *resemble* the
+> enchanting-table glyphs.
+
 ## Quick start
 
 ```sh
@@ -17,7 +40,7 @@ bun install
 bun run src/cli.ts examples/hello.mel     # run a script
 bun run src/cli.ts repl                   # REPL
 bun run src/cli.ts alphabet               # print the glyph table
-bun test                                  # 31 integration tests
+bun test                                  # 33 integration tests
 ```
 
 Optional: `bun run compile` produces a standalone `mel` binary.
@@ -152,6 +175,8 @@ src/values.ts       runtime values and scopes
 src/mel.ts          public API: source in, Result out
 src/cli.ts          the mel command
 examples/           glyph source (canonical) + latin/ twins, proven equal by test
+research/           every token measurement, reproducible with bun
+FINDINGS.md         what those measurements showed — the part worth reading
 ```
 
 ## Not in v0.1
