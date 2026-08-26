@@ -7,3 +7,7 @@ dist/
 
 # local harness config, not part of the language
 CLAUDE.md
+
+# Working documents. Untracked on purpose: a visibility flip exposes every commit
+# ever made, so a doc deleted from HEAD is still public. README.md is the project.
+docs/
