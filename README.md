@@ -16,6 +16,9 @@
 
 ---
 
+```
+⋔∫‖("hello, world")
+```
 
 > [!CAUTION]
 > **Unofficial fan project. Not affiliated with, endorsed by, sponsored by, or associated with
@@ -23,11 +26,6 @@
 > This repository ships **no Minecraft assets, code, or content** — the alphabet is 26 ordinary
 > Unicode codepoints chosen to *resemble* the enchanting-table glyphs, and the enchanting algorithm
 > is reimplemented from public documentation.
-
-
-```
-⋔∫‖("hello, world")
-```
 
 Not a cipher bolted onto Python. MEL has its own lexer, parser, and tree-walking interpreter.
 The glyphs are an **encoding, not a dialect** — the same program runs identically in runes or in
