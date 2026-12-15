@@ -16,6 +16,15 @@
 
 ---
 
+
+> [!CAUTION]
+> **Unofficial fan project. Not affiliated with, endorsed by, sponsored by, or associated with
+> Mojang Studios, Microsoft, or Minecraft in any way.** Minecraft is a trademark of Mojang Studios.
+> This repository ships **no Minecraft assets, code, or content** — the alphabet is 26 ordinary
+> Unicode codepoints chosen to *resemble* the enchanting-table glyphs, and the enchanting algorithm
+> is reimplemented from public documentation.
+
+
 ```
 ⋔∫‖("hello, world")
 ```
